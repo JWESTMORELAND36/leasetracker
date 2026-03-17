@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Lease-Up Weekly Entry Form</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Segoe UI',Arial,sans-serif;background:#f8fafc;color:#0f172a;padding:20px;}
+  .page{max-width:960px;margin:0 auto;}
+  h1{font-size:20px;font-weight:800;color:#0f172a;margin-bottom:2px;}
+  .sub{font-size:12px;color:#64748b;margin-bottom:24px;}
+  .card{background:#fff;border-radius:10px;padding:20px 24px;border:1px solid #e2e8f0;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+  .section-title{font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+  .grid4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px;}
+  .grid5{display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1fr;gap:12px;}
+  .field{display:flex;flex-direction:column;gap:4px;}
+  label{font-size:11px;font-weight:600;color:#64748b;text-transform:uppercase;}
+  input,textarea,select{width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:6px;font-size:13px;font-family:inherit;color:#0f172a;background:#fff;}
+  input:focus,textarea:focus,select:focus{outline:none;border-color:#3b82f6;box-shadow:0 0 0 2px #dbeafe;}
+  textarea{resize:vertical;min-height:60px;}
+
+  /* Floorplan table */
+  .fp-table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:8px;}
+  .fp-table th{padding:6px 10px;text-align:left;font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;border-bottom:2px solid #e2e8f0;background:#f8fafc;white-space:nowrap;}
+  .fp-table th.num{text-align:center;}
+  .fp-table td{padding:5px 6px;border-bottom:1px solid #f1f5f9;vertical-align:middle;}
+  .fp-table td.num{text-align:center;}
+  .fp-table tr:hover td{background:#f8fafc;}
+  .fp-table input{padding:5px 8px;font-size:12px;}
+  .fp-table .avail-cell{text-align:center;font-weight:700;font-size:13px;}
+  .fp-table .var-cell{text-align:center;font-weight:700;font-size:12px;}
+  .fp-table .uw-cell{text-align:center;font-size:11px;color:#92400e;font-weight:600;}
+  .fp-summary-row td{background:#f0f9ff;font-weight:700;color:#1e40af;border-top:2px solid #e2e8f0;}
+
+  button{cursor:pointer;border:none;border-radius:6px;font-weight:600;font-size:12px;padding:8px 16px;}
+  .btn-add{background:#f1f5f9;color:#475569;border:1px dashed #cbd5e1;width:100%;margin-top:4px;padding:7px;}
+  .btn-remove{background:#fee2e2;color:#991b1b;padding:5px 9px;font-size:12px;border-radius:5px;}
+  .btn-export{background:#0f172a;color:#fff;padding:12px 28px;font-size:14px;font-weight:700;border-radius:8px;}
+  .btn-export:hover{background:#1e293b;}
+  .btn-reset{background:#f1f5f9;color:#475569;padding:12px 20px;font-size:13px;border-radius:8px;}
+  .hint{font-size:11px;color:#94a3b8;margin-top:16px;line-height:1.6;}
+  .badge{display:inline-block;background:#dbeafe;color:#1e40af;padding:2px 10px;border-radius:10px;font-size:11px;font-weight:700;}
+  .alert{background:#fef3c7;border:1px solid #fcd34d;border-radius:8px;padding:10px 14px;font-size:12px;color:#92400e;margin-bottom:16px;display:none;}
+  .success{background:#dcfce7;border:1px solid #86efac;border-radius:8px;padding:10px 14px;font-size:12px;color:#166534;margin-bottom:16px;display:none;}
+
+  /* Live preview card */
+  .preview-card{background:#f0fdf4;border:1px solid #86efac;border-radius:10px;padding:16px 20px;margin-bottom:16px;display:none;}
+  .preview-card.show{display:block;}
+  .preview-title{font-size:11px;font-weight:700;color:#166534;text-transform:uppercase;margin-bottom:10px;}
+  .preview-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;}
+  .preview-item{text-align:center;}
+  .preview-label{font-size:9px;color:#16a34a;font-weight:700;text-transform:uppercase;margin-bottom:3px;}
+  .preview-value{font-size:18px;font-weight:800;color:#0f172a;}
+  .preview-value.warn{color:#dc2626;}
+
+  @media print{
+    .btn-add,.btn-remove,.btn-export,.btn-reset,.hint,.no-print,.preview-card{display:none!important;}
+    body{background:#fff;padding:10px;}
+    input,textarea,select{border:1px solid #ccc;}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px;flex-wrap:wrap;gap:8px;">
+    <div>
+      <h1>📋 Lease-Up Weekly Entry Form</h1>
+      <div class="sub">Fill out and export JSON → Import into the Lease-Up Stabilization Tracker</div>
+    </div>
+    <span class="badge">Tracker Import Compatible</span>
+  </div>
+
+  <div id="alertBox" class="alert"></div>
+  <div id="successBox" class="success"></div>
+
+  <!-- Property & Week -->
+  <div class="card">
+    <div class="section-title">Property & Week</div>
+    <div class="grid3">
+      <div class="field">
+        <label>Property Name *</label>
+        <input id="propertyName" type="text" placeholder="e.g. Artea" required oninput="calcLive()"/>
+        <span style="font-size:10px;color:#94a3b8;margin-top:2px;">Must match exactly as entered in tracker</span>
+      </div>
+      <div class="field">
+        <label>Week Ending Date *</label>
+        <input id="weekEnding" type="date" required oninput="calcLive()"/>
+      </div>
+      <div class="field">
+        <label>Submitted By</label>
+        <input id="submittedBy" type="text" placeholder="Name (optional, for notes)"/>
+      </div>
+    </div>
+  </div>
+
+  <!-- Occupancy -->
+  <div class="card">
+    <div class="section-title">Occupancy</div>
+    <div class="grid3">
+      <div class="field">
+        <label>Total Leased Units (cumulative) *</label>
+        <input id="leasedUnits" type="number" min="0" placeholder="0" oninput="calcLive()"/>
+        <span style="font-size:10px;color:#94a3b8;margin-top:2px;">Running total leased as of this week</span>
+      </div>
+      <div class="field">
+        <label>Occupied Units (cumulative) *</label>
+        <input id="occupiedUnits" type="number" min="0" placeholder="0" oninput="calcLive()"/>
+        <span style="font-size:10px;color:#94a3b8;margin-top:2px;">Physical occupancy this week</span>
+      </div>
+      <div class="field" style="background:#f8fafc;border-radius:8px;padding:10px 12px;justify-content:center;">
+        <label style="margin-bottom:6px;">Leased − Occupied</label>
+        <div id="leasedVsOcc" style="font-size:20px;font-weight:700;color:#0f172a;">—</div>
+        <span style="font-size:10px;color:#94a3b8;">Units leased, not yet moved in</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floorplan Table -->
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <div class="section-title" style="margin-bottom:0;">Floorplan Detail</div>
+      <span style="font-size:10px;color:#94a3b8;">Leased units + effective rent — feeds Vacancy Tracker &amp; all charts</span>
+    </div>
+
+    <div style="overflow-x:auto;">
+      <table class="fp-table" id="fpTable">
+        <thead>
+          <tr>
+            <th style="width:120px;">Floorplan</th>
+            <th class="num" style="width:80px;">Total Units</th>
+            <th class="num" style="width:80px;">UW Rent ($)</th>
+            <th class="num" style="width:90px;">Units Leased</th>
+            <th class="num" style="width:80px;">Available</th>
+            <th class="num" style="width:110px;">Eff. Rent ($)</th>
+            <th class="num" style="width:90px;">vs. UW</th>
+            <th style="width:40px;"></th>
+          </tr>
+        </thead>
+        <tbody id="fpRows"></tbody>
+        <tfoot id="fpSummary"></tfoot>
+      </table>
+    </div>
+    <button class="btn-add" onclick="addFP()">+ Add Floorplan</button>
+    <p style="font-size:10px;color:#94a3b8;margin-top:8px;">
+      Labels must match your tracker exactly (e.g. A1LL, B1). <strong>Total Units</strong> and <strong>UW Rent</strong> are optional but enable the variance column and summary row. <strong>Units Leased</strong> powers the Vacancy Tracker floorplan breakdown.
+    </p>
+  </div>
+
+  <!-- Leasing Activity -->
+  <div class="card">
+    <div class="section-title">Leasing Activity</div>
+    <div class="grid4">
+      <div class="field">
+        <label>New Leases Signed</label>
+        <input id="newLeases" type="number" min="0" placeholder="0" oninput="calcLive()"/>
+      </div>
+      <div class="field">
+        <label>Renewals</label>
+        <input id="renewals" type="number" min="0" placeholder="0" oninput="calcLive()"/>
+      </div>
+      <div class="field">
+        <label>Move-Outs</label>
+        <input id="moveOuts" type="number" min="0" placeholder="0" oninput="calcLive()"/>
+      </div>
+      <div class="field" style="background:#f8fafc;border-radius:8px;padding:10px 12px;justify-content:center;">
+        <label style="margin-bottom:6px;">Net Absorption</label>
+        <div id="netAbs" style="font-size:20px;font-weight:700;color:#0f172a;">—</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Financials -->
+  <div class="card">
+    <div class="section-title">Weekly Financials</div>
+    <div class="grid3">
+      <div class="field">
+        <label>Concessions Paid Out ($)</label>
+        <input id="concessions" type="number" min="0" placeholder="0" oninput="calcLive()"/>
+        <span style="font-size:10px;color:#94a3b8;margin-top:2px;">Total concession value for the week</span>
+      </div>
+      <div class="field">
+        <label>Operating Expenses ($)</label>
+        <input id="opex" type="number" min="0" placeholder="0" oninput="calcLive()"/>
+        <span style="font-size:10px;color:#94a3b8;margin-top:2px;">OpEx incurred this week</span>
+      </div>
+      <div class="field" style="background:#f8fafc;border-radius:8px;padding:10px 12px;justify-content:center;">
+        <label style="margin-bottom:6px;">Concessions + OpEx</label>
+        <div id="totalCosts" style="font-size:20px;font-weight:700;color:#dc2626;">—</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notes -->
+  <div class="card">
+    <div class="section-title">Notes & Observations</div>
+    <div class="field">
+      <label>Week Notes</label>
+      <textarea id="notes" placeholder="e.g. Strong traffic this week. Reduced B1 asking rent by $50. Two pending applications..."></textarea>
+    </div>
+  </div>
+
+  <!-- Live Preview -->
+  <div class="preview-card" id="previewCard">
+    <div class="preview-title">📊 Live Preview — What the tracker will show after import</div>
+    <div class="preview-grid">
+      <div class="preview-item">
+        <div class="preview-label">Blended Eff. Rent</div>
+        <div class="preview-value" id="prev-rent">—</div>
+      </div>
+      <div class="preview-item">
+        <div class="preview-label">Leased Units</div>
+        <div class="preview-value" id="prev-leased">—</div>
+      </div>
+      <div class="preview-item">
+        <div class="preview-label">Occupied Units</div>
+        <div class="preview-value" id="prev-occ">—</div>
+      </div>
+      <div class="preview-item">
+        <div class="preview-label">Net Absorption</div>
+        <div class="preview-value" id="prev-abs">—</div>
+      </div>
+      <div class="preview-item">
+        <div class="preview-label">Total FP Unleased</div>
+        <div class="preview-value" id="prev-unleased">—</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div class="card no-print">
+    <div class="section-title">Export</div>
+    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+      <button class="btn-export" onclick="exportJSON()">↓ Download JSON for Import</button>
+      <button class="btn-reset" onclick="resetForm()">↺ Reset Form</button>
+      <button style="background:#f1f5f9;color:#475569;padding:12px 20px;font-size:13px;border-radius:8px;" onclick="window.print()">🖨 Print</button>
+    </div>
+    <div class="hint">
+      <strong>How to import:</strong> After downloading, open the Lease-Up Stabilization Tracker → click <strong>↑ Import</strong> in the top nav → select the downloaded <code>.json</code> file. The week's data will be added (or updated if the same week already exists) for the matching property automatically.<br/><br/>
+      <strong>What imports:</strong> Total leased units · occupied units · per-floorplan leased counts (→ Vacancy Tracker) · per-floorplan effective rents (→ all charts &amp; I/O calc) · new leases · renewals · move-outs · concessions · OpEx · week notes.
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── Default week ending to today ──────────────────────────
+  document.getElementById("weekEnding").valueAsDate = new Date();
+
+  // ── Floorplan row management ──────────────────────────────
+  let fpCount = 0;
+
+  function addFP(label="", totalUnits="", uwRent="", leased="", rent="") {
+    fpCount++;
+    const id = fpCount;
+    const tr = document.createElement("tr");
+    tr.id = "fp-"+id;
+    tr.innerHTML = `
+      <td><input type="text" placeholder="e.g. A1LL" value="${label}" class="fp-label" oninput="calcLive()"/></td>
+      <td class="num"><input type="number" placeholder="—" value="${totalUnits}" min="0" class="fp-total" oninput="calcLive()" style="text-align:center;"/></td>
+      <td class="uw-cell"><input type="number" placeholder="—" value="${uwRent}" min="0" step="0.01" class="fp-uw" oninput="calcLive()" style="text-align:center;color:#92400e;font-weight:600;"/></td>
+      <td class="num"><input type="number" placeholder="0" value="${leased}" min="0" class="fp-leased" oninput="calcLive()" style="text-align:center;font-weight:700;"/></td>
+      <td class="avail-cell" id="avail-${id}">—</td>
+      <td class="num"><input type="number" placeholder="0.00" value="${rent}" min="0" step="0.01" class="fp-rent" oninput="calcLive()" style="text-align:center;font-weight:700;"/></td>
+      <td class="var-cell" id="var-${id}">—</td>
+      <td><button class="btn-remove" onclick="removeFP(${id})">✕</button></td>
+    `;
+    document.getElementById("fpRows").appendChild(tr);
+    calcLive();
+  }
+
+  function removeFP(id) {
+    const el = document.getElementById("fp-"+id);
+    if (el) el.remove();
+    calcLive();
+  }
+
+  // Start with 2 blank rows
+  addFP(); addFP();
+
+  // ── Live calculations ─────────────────────────────────────
+  function fmtD(n) { return n==null?"—":"$"+Math.round(n).toLocaleString(); }
+  function fmtPct(n) { return n==null?"—":n.toFixed(1)+"%"; }
+
+  function calcLive() {
+    const leased    = +document.getElementById("leasedUnits").value||0;
+    const occ       = +document.getElementById("occupiedUnits").value||0;
+    const nl        = +document.getElementById("newLeases").value||0;
+    const mo        = +document.getElementById("moveOuts").value||0;
+    const conc      = +document.getElementById("concessions").value||0;
+    const opex      = +document.getElementById("opex").value||0;
+
+    // Leased vs occupied
+    const lvo = leased - occ;
+    const lvoEl = document.getElementById("leasedVsOcc");
+    lvoEl.textContent = (leased||occ) ? lvo+" units" : "—";
+    lvoEl.style.color = lvo>=0?"#0f172a":"#dc2626";
+
+    // Net absorption
+    const abs = nl - mo;
+    const absEl = document.getElementById("netAbs");
+    absEl.textContent = (nl||mo) ? (abs>=0?"+":"")+abs+" units" : "—";
+    absEl.style.color = abs>0?"#16a34a":abs<0?"#dc2626":"#0f172a";
+
+    // Concessions + OpEx
+    const tc = conc + opex;
+    document.getElementById("totalCosts").textContent = tc>0 ? fmtD(tc) : "—";
+
+    // Per-floorplan calcs + summary row
+    const rows = document.querySelectorAll("#fpRows tr");
+    let sumTotal=0, sumLeased=0, sumUnleased=0;
+    let blendNum=0, blendDen=0;
+    let hasAnyData = false;
+
+    rows.forEach(row=>{
+      const id = row.id.replace("fp-","");
+      const tot    = +row.querySelector(".fp-total").value||0;
+      const uw     = +row.querySelector(".fp-uw").value||0;
+      const lsd    = +row.querySelector(".fp-leased").value||0;
+      const rent   = +row.querySelector(".fp-rent").value||0;
+
+      // Available
+      const availEl = document.getElementById("avail-"+id);
+      if (availEl) {
+        if (tot > 0) {
+          const avail = Math.max(0, tot - lsd);
+          availEl.textContent = avail;
+          availEl.style.color = avail===0?"#16a34a":avail<=2?"#f59e0b":"#dc2626";
+          sumTotal += tot;
+          sumLeased += lsd;
+          sumUnleased += avail;
+        } else {
+          availEl.textContent = "—";
+          availEl.style.color = "#94a3b8";
+        }
+      }
+
+      // Variance vs UW
+      const varEl = document.getElementById("var-"+id);
+      if (varEl) {
+        if (rent > 0 && uw > 0) {
+          const v = rent - uw;
+          varEl.textContent = (v>=0?"+":"")+fmtD(v);
+          varEl.style.color = v>=0?"#16a34a":"#dc2626";
+          hasAnyData = true;
+        } else {
+          varEl.textContent = "—";
+          varEl.style.color = "#94a3b8";
+        }
+      }
+
+      // Blended rent calc (weighted by total units if available, else count)
+      if (rent > 0) {
+        const w = tot > 0 ? tot : 1;
+        blendNum += rent * w;
+        blendDen += w;
+      }
+    });
+
+    // Summary footer row
+    const tfoot = document.getElementById("fpSummary");
+    if (rows.length > 0 && (sumTotal > 0 || blendDen > 0)) {
+      const blendRent = blendDen > 0 ? blendNum/blendDen : 0;
+      tfoot.innerHTML = `
+        <tr class="fp-summary-row">
+          <td style="padding:6px 10px;font-weight:700;">Totals / Blended</td>
+          <td class="num" style="padding:6px 10px;">${sumTotal||"—"}</td>
+          <td class="uw-cell" style="padding:6px 10px;">—</td>
+          <td class="num" style="padding:6px 10px;">${sumTotal?sumLeased:"—"}</td>
+          <td class="avail-cell" style="padding:6px 10px;color:${sumUnleased===0?"#16a34a":"#dc2626"};">${sumTotal?sumUnleased:"—"}</td>
+          <td class="num" style="padding:6px 10px;">${blendRent>0?fmtD(blendRent):"—"}</td>
+          <td class="var-cell" style="padding:6px 10px;">—</td>
+          <td></td>
+        </tr>`;
+    } else {
+      tfoot.innerHTML = "";
+    }
+
+    // Live preview
+    const previewCard = document.getElementById("previewCard");
+    const hasPreview = leased>0 || occ>0 || blendDen>0 || sumTotal>0;
+    previewCard.className = "preview-card" + (hasPreview?" show":"");
+
+    if (hasPreview) {
+      document.getElementById("prev-rent").textContent = blendDen>0 ? fmtD(blendNum/blendDen) : "—";
+      document.getElementById("prev-leased").textContent = leased||"—";
+      document.getElementById("prev-occ").textContent = occ||"—";
+      const absV = (nl||mo) ? (abs>=0?"+":"")+abs : "—";
+      const absDisp = document.getElementById("prev-abs");
+      absDisp.textContent = absV;
+      absDisp.className = "preview-value" + (abs<0?" warn":"");
+      const unleasedDisp = document.getElementById("prev-unleased");
+      unleasedDisp.textContent = sumTotal ? sumUnleased : "—";
+      unleasedDisp.className = "preview-value" + (sumUnleased>0?" warn":"");
+    }
+  }
+
+  calcLive();
+
+  // ── Alerts ────────────────────────────────────────────────
+  function showAlert(msg, type="alert") {
+    const box   = document.getElementById(type==="success"?"successBox":"alertBox");
+    const other = document.getElementById(type==="success"?"alertBox":"successBox");
+    other.style.display = "none";
+    box.textContent = msg;
+    box.style.display = "block";
+    setTimeout(()=>{ box.style.display="none"; }, 6000);
+  }
+
+  // ── Export ────────────────────────────────────────────────
+  function exportJSON() {
+    const propName   = document.getElementById("propertyName").value.trim();
+    const weekEnding = document.getElementById("weekEnding").value;
+    if (!propName)   { showAlert("Please enter a Property Name."); return; }
+    if (!weekEnding) { showAlert("Please enter a Week Ending date."); return; }
+
+    // Collect per-floorplan data (label, leased, rent)
+    const floorplanRents = [];
+    document.querySelectorAll("#fpRows tr").forEach(row=>{
+      const lbl    = row.querySelector(".fp-label").value.trim();
+      const leased = row.querySelector(".fp-leased").value;
+      const rent   = parseFloat(row.querySelector(".fp-rent").value)||0;
+      if (lbl) {
+        const entry = { label: lbl, rent };
+        if (leased !== "") entry.leased = parseInt(leased, 10);
+        floorplanRents.push(entry);
+      }
+    });
+
+    const submittedBy = document.getElementById("submittedBy").value.trim();
+    const notesRaw    = document.getElementById("notes").value.trim();
+    const notes       = submittedBy ? (notesRaw ? "["+submittedBy+"] "+notesRaw : "["+submittedBy+"]") : notesRaw;
+
+    const payload = {
+      weeklyEntry: {
+        propertyName:    propName,
+        weekEnding,
+        leasedUnits:     +document.getElementById("leasedUnits").value||0,
+        occupiedUnits:   +document.getElementById("occupiedUnits").value||0,
+        newLeases:       +document.getElementById("newLeases").value||0,
+        renewals:        +document.getElementById("renewals").value||0,
+        moveOuts:        +document.getElementById("moveOuts").value||0,
+        concessions:     +document.getElementById("concessions").value||0,
+        opex:            +document.getElementById("opex").value||0,
+        notes,
+        floorplanRents,   // includes .leased per FP → feeds Vacancy Tracker
+        exportedAt:      new Date().toISOString(),
+      }
+    };
+
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type:"application/json" });
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement("a");
+    a.href     = url;
+    a.download = propName.replace(/\s+/g,"-").toLowerCase()+"-week-"+weekEnding+".json";
+    a.click();
+    URL.revokeObjectURL(url);
+    showAlert("✓ Downloaded! Open your tracker and click ↑ Import to load this week's data.", "success");
+  }
+
+  // ── Reset ─────────────────────────────────────────────────
+  function resetForm() {
+    if (!confirm("Reset all fields? This cannot be undone.")) return;
+    ["propertyName","submittedBy","leasedUnits","occupiedUnits",
+     "newLeases","renewals","moveOuts","concessions","opex","notes"]
+      .forEach(id=>{ document.getElementById(id).value=""; });
+    document.getElementById("weekEnding").valueAsDate = new Date();
+    document.getElementById("fpRows").innerHTML = "";
+    document.getElementById("fpSummary").innerHTML = "";
+    fpCount = 0;
+    addFP(); addFP();
+    calcLive();
+  }
+</script>
+</body>
+</html>
